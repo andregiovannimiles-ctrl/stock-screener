@@ -1,0 +1,20 @@
+services:
+  dynamodb:
+    image: amazon/dynamodb-local:latest
+    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath /data"
+    ports: ["8000:8000"]
+    volumes: ["dynamodb-data:/data"]
+    user: root
+
+  # Optional: run the API in Docker too (`docker compose --profile full up`)
+  api:
+    profiles: ["full"]
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DYNAMODB_ENDPOINT: http://dynamodb:8000
+    ports: ["5000:5000"]
+    depends_on: [dynamodb]
+
+volumes:
+  dynamodb-data:
